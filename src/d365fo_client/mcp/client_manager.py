@@ -20,18 +20,18 @@ logger = logging.getLogger(__name__)
 class D365FOClientManager:
     """Manages D365FO client instances and connection pooling."""
 
-    def __init__(self, config: Optional[Dict] = None, profile_manager: Optional[ProfileManager] = None):
+    def __init__(self, profile_manager: Optional[ProfileManager] = None, *, config: Optional[Dict] = None):
         """Initialize the client manager.
 
         Args:
-            config: Configuration dictionary with client settings (optional)
             profile_manager: Optional shared ProfileManager instance
+            config: Configuration dictionary with client settings (optional, keyword-only)
         """
         self._client_pool: Dict[str, FOClient] = {}
         self._session_lock = asyncio.Lock()
         self._last_health_check: Optional[datetime] = None
-        self.config = config or {}
         self.profile_manager = profile_manager or ProfileManager()
+        self.config = config or {}
 
     async def get_client(self, profile: str = "default") -> FOClient:
         """Get or create a client for the specified profile.
@@ -77,13 +77,12 @@ class D365FOClientManager:
 
         Returns:
             True if connection is successful
+        
+        Raises:
+            Exception: Re-raises any connection or authentication errors
         """
-        try:
-            client = await self.get_client(profile)
-            return await self._test_client_connection(client)
-        except Exception as e:
-            logger.error(f"Connection test failed for profile {profile}: {e}")
-            return False
+        client = await self.get_client(profile)
+        return await self._test_client_connection(client)
 
     async def get_environment_info(self, profile: str = "default") -> dict:
         """Get comprehensive environment information for a profile.

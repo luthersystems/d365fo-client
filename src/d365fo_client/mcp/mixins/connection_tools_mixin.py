@@ -23,14 +23,12 @@ class ConnectionToolsMixin(BaseToolsMixin):
 
             Returns:
                 JSON string with connection test results
+            
+            Raises:
+                Exception: Re-raises any connection errors for proper MCP error handling
             """
-            try:
-                result = await self.client_manager.test_connection(profile)
-
-                return {"status":result}
-            except Exception as e:
-                logger.error(f"Connection test failed: {e}")
-                return {"status": "error", "error": str(e), "profile": profile}
+            result = await self.client_manager.test_connection(profile)
+            return {"status": result}
 
         @self.mcp.tool()
         async def d365fo_get_environment_info(profile: str = "default") -> dict:
